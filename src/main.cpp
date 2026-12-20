@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <string>
+#include <sys/wait.h>
 
 int main(int argc, char **argv) {
     std::string input;
@@ -21,7 +22,21 @@ int main(int argc, char **argv) {
             break;
         }
 
-        std::cout << input << std::endl;
+        pid_t pid = fork();
+        char const *args[] = {"ls", nullptr};
+
+        if (pid < 0) {
+            perror("fork failed");
+            exit(EXIT_FAILURE);
+        } else if (pid == 0) {
+            if (input == "ls") {
+                execvp("ls", const_cast<char * const *>(args));
+            }
+            perror("process failed");
+            std::_Exit(1);
+        } else {
+            wait(NULL);
+        }
     }
 
 
