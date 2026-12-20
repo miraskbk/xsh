@@ -4,6 +4,8 @@
 #include <string>
 #include <sys/wait.h>
 
+#include "tokenizer.hpp"
+
 int main(int argc, char **argv) {
     std::string input;
 
@@ -22,17 +24,28 @@ int main(int argc, char **argv) {
             break;
         }
 
+
+        auto words = tokenize(input);
+
+        if (words.empty()) {
+            continue;
+        }
+
         pid_t pid = fork();
-        char const *args[] = {"ls", nullptr};
+
 
         if (pid < 0) {
             perror("fork failed");
             exit(EXIT_FAILURE);
         } else if (pid == 0) {
-            if (input == "ls") {
-                execvp("ls", const_cast<char * const *>(args));
+            std::vector<char *> command;
+
+            for (const auto &word: words) {
+                command.push_back(const_cast<char *>(word.c_str()));
             }
-            perror("process failed");
+            command.push_back(nullptr);
+            execvp(words[0].c_str(), command.data());
+            perror("No such file or directory");
             std::_Exit(1);
         } else {
             wait(NULL);

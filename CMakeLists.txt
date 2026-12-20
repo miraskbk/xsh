@@ -6,7 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(xsh
         src/main.cpp
-        src/parser.cpp
+        src/tokenizer.cpp
+        src/tokenizer.hpp
 )
 target_sources(xsh
         PRIVATE
