@@ -7,6 +7,7 @@
 #include "tokenizer.hpp"
 
 int main(int argc, char **argv) {
+    //main loop for getting user input
     std::string input;
 
 
@@ -20,16 +21,49 @@ int main(int argc, char **argv) {
         if (input.empty()) {
             continue;
         }
-        if (input == "exit") {
-            break;
-        }
 
+
+        //get the arguments passed to the shell
 
         auto words = tokenize(input);
+
+        if (words[0] == "exit") {
+            break;
+        }
 
         if (words.empty()) {
             continue;
         }
+
+
+        //handle cd
+
+        if (words[0] == "cd") {
+            std::string target;
+
+            if (words.size() == 1) {
+                const char *home = std::getenv("HOME");
+                if (!home) {
+                    std::cerr << "xsh: HOME not set" << std::endl;
+                    continue;
+                }
+
+                target = home;
+            } else if (words.size() == 2) {
+                target = words[1];
+            } else {
+                std::cerr << "xsh: too many arguments" << std::endl;
+                continue;
+            }
+
+            if (chdir(target.c_str()) != 0) {
+                perror("xsh: cd failed");
+            }
+            continue;
+        }
+
+
+        //fallthrough to fork to handle processes by copying the shell
 
         pid_t pid = fork();
 
@@ -45,7 +79,7 @@ int main(int argc, char **argv) {
             }
             command.push_back(nullptr);
             execvp(words[0].c_str(), command.data());
-            perror("No such file or directory");
+            perror("xsh");
             std::_Exit(1);
         } else {
             wait(NULL);
