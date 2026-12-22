@@ -1,21 +1,36 @@
 #include "tokenizer.hpp"
 
-
+#include <iostream>
 #include <string>
 #include <vector>
 #include <sstream>
 
 
 std::vector<std::string> tokenize(const std::string &input) {
-    std::istringstream iss(input);
-    std::string indiv_word;
+    std::vector<std::string> words;
+    std::string curr_str;
+    bool in_quotes = false;
 
-    std::vector<std::string> output;
-
-    while (iss >> indiv_word) {
-        output.push_back(indiv_word);
+    for (char c: input) {
+        if (c == '"') {
+            in_quotes = !in_quotes;
+        } else if (c == ' ' && !in_quotes) {
+            if (!curr_str.empty()) {
+                words.push_back(curr_str);
+                curr_str.clear();
+            }
+        } else {
+            curr_str += c;
+        }
+    }
+    if (in_quotes) {
+        std::cerr << "xsh: unclosed quote" << std::endl;
+        return {};
     }
 
+    if (!curr_str.empty()) {
+        words.push_back(curr_str);
+    }
 
-    return output;
+    return words;
 }
