@@ -7,7 +7,7 @@
 
 
 std::vector<Token> tokenize(const std::string &input) {
-    std::vector<std::string> words;
+    std::vector<Token> words;
     std::string curr;
     bool in_quotes = false;
 
@@ -15,8 +15,10 @@ std::vector<Token> tokenize(const std::string &input) {
         if (c == '"') {
             in_quotes = !in_quotes;
         } else if (c == ' ' && !in_quotes) {
-            words.push_back(curr);
-            curr.clear();
+            if (!curr.empty()) {
+                words.push_back({.type = TokenType::word, .value = curr});
+                curr.clear();
+            }
         } else {
             curr += c;
         }
@@ -28,7 +30,7 @@ std::vector<Token> tokenize(const std::string &input) {
     }
 
     if (!curr.empty()) {
-        words.push_back(curr);
+        words.push_back({.type = TokenType::word, .value = curr});
     }
 
     return words;
