@@ -25,6 +25,19 @@ std::vector<Token> tokenize(const std::string &input) {
                 curr.clear();
             }
             words.push_back({.type = TokenType::pipe});
+        } else if (c == '>' && !in_quotes) {
+            if (!curr.empty()) {
+                words.push_back({.type = TokenType::word, .value = curr});
+                curr.clear();
+            }
+            words.push_back({.type = TokenType::redirect_out});
+        } else if (c == '<' && !in_quotes) {
+            if (!curr.empty()) {
+                words.push_back({.type = TokenType::word, .value = curr});
+                curr.clear();
+            }
+
+            words.push_back({.type = TokenType::redirect_in});
         } else {
             curr += c;
         }
