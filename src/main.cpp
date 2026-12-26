@@ -26,6 +26,10 @@ int main(int argc, char **argv) {
         //get the arguments passed to the shell
 
         auto words = tokenize(input);
+        for (const Token& t : words) {
+            std::cout << static_cast<int>(t.type) << " [" << t.value << "]\n";
+        }
+        continue;   // skip running the command for now
 
 
         if (words.empty()) {
