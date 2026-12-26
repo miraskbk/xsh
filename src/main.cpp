@@ -3,8 +3,10 @@
 #include <unistd.h>
 #include <string>
 #include <sys/wait.h>
+#include <fcntl.h>
 
 #include "tokenizer.hpp"
+#include "parser.hpp"
 
 int main(int argc, char **argv) {
     //main loop for getting user input
@@ -26,15 +28,21 @@ int main(int argc, char **argv) {
         //get the arguments passed to the shell
 
         auto words = tokenize(input);
-        for (const Token& t : words) {
-            std::cout << static_cast<int>(t.type) << " [" << t.value << "]\n";
-        }
-        continue;   // skip running the command for now
 
 
         if (words.empty()) {
             continue;
         }
+
+        auto cmd = parse(words);
+        if (!cmd ) continue;
+
+        for (const auto& arg : cmd ->args) {
+            std::cout << "arg [" << arg << "]\n";
+        }
+
+
+        continue;
 
         if (words[0].value == "exit") {
             break;

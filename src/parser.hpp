@@ -1,0 +1,18 @@
+#pragma once
+#include <vector>
+#include <string>
+#include <optional>
+
+#include "tokenizer.hpp"
+
+
+struct Command {
+    std::vector<std::string> args;
+    std::string input_file;
+    std::string output_file;
+    bool append = false;
+
+};
+
+
+std::optional<Command> parse(const std::vector<Token>& tokens);

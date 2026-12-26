@@ -8,6 +8,8 @@ add_executable(xsh
         src/main.cpp
         src/tokenizer.cpp
         src/tokenizer.hpp
+        src/parser.hpp
+        src/parser.cpp
 )
 target_sources(xsh
         PRIVATE
