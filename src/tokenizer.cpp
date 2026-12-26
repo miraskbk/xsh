@@ -11,7 +11,8 @@ std::vector<Token> tokenize(const std::string &input) {
     std::string curr;
     bool in_quotes = false;
 
-    for (char c: input) {
+    for (std::size_t i = 0; i < input.size(); ++i) {
+        char c = input[i];
         if (c == '"') {
             in_quotes = !in_quotes;
         } else if (c == ' ' && !in_quotes) {
