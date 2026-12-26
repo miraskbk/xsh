@@ -35,26 +35,22 @@ int main(int argc, char **argv) {
         }
 
         auto cmd = parse(words);
-        if (!cmd ) continue;
+        if (!cmd) continue;
 
-        for (const auto& arg : cmd ->args) {
-            std::cout << "arg [" << arg << "]\n";
-        }
+        if (cmd->args.empty()) continue;
 
 
-        continue;
-
-        if (words[0].value == "exit") {
+        if (cmd->args[0] == "exit") {
             break;
         }
 
 
         //handle cd
 
-        if (words[0].value == "cd") {
+        if (cmd->args[0] == "cd") {
             std::string target;
 
-            if (words.size() == 1) {
+            if (cmd->args.size() == 1) {
                 const char *home = std::getenv("HOME");
                 if (!home) {
                     std::cerr << "xsh: HOME not set" << std::endl;
@@ -62,8 +58,8 @@ int main(int argc, char **argv) {
                 }
 
                 target = home;
-            } else if (words.size() == 2) {
-                target = words[1].value;
+            } else if (cmd->args.size() == 2) {
+                target = cmd->args[1];
             } else {
                 std::cerr << "xsh: too many arguments" << std::endl;
                 continue;
@@ -85,13 +81,40 @@ int main(int argc, char **argv) {
             perror("fork failed");
             exit(EXIT_FAILURE);
         } else if (pid == 0) {
+            if (cmd->output_file) {
+                int flags = O_WRONLY | O_CREAT | (cmd->append ? O_APPEND : O_TRUNC);
+                int fd = open(cmd->output_file->c_str(), flags, 0644);
+                if (fd < 0) {
+                    perror("xsh: open");
+                    std::_Exit(1);
+                }
+                if (dup2(fd, STDOUT_FILENO) < 0) {
+                    perror("xsh: dup2");
+                    std::_Exit(1);
+                }
+                close(fd);
+            }
+
+            if (cmd->input_file) {
+                int fd = open(cmd->input_file->c_str(), O_RDONLY);
+                if (fd < 0) {
+                    perror("xsh: open");
+                    std::_Exit(1);
+                }
+                if (dup2(fd, STDIN_FILENO) < 0) {
+                    perror("xsh: dup2");
+                    std::_Exit(1);
+                }
+                close(fd);
+            }
+
             std::vector<char *> command;
 
-            for (const auto &word: words) {
-                command.push_back(const_cast<char *>(word.value.c_str()));
+            for (const auto &word: cmd->args) {
+                command.push_back(const_cast<char *>(word.c_str()));
             }
             command.push_back(nullptr);
-            execvp(words[0].value.c_str(), command.data());
+            execvp(cmd->args[0].c_str(), command.data());
             perror("xsh");
             std::_Exit(1);
         } else {

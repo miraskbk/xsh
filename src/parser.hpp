@@ -8,8 +8,8 @@
 
 struct Command {
     std::vector<std::string> args;
-    std::string input_file;
-    std::string output_file;
+    std::optional<std::string> input_file;
+    std::optional<std::string> output_file;
     bool append = false;
 
 };
