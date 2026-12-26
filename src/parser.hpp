@@ -15,4 +15,4 @@ struct Command {
 };
 
 
-std::optional<Command> parse(const std::vector<Token>& tokens);
+std::optional<std::vector<Command>> parse(const std::vector<Token>& tokens);

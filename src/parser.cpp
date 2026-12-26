@@ -4,8 +4,9 @@
 #include "tokenizer.hpp"
 
 
-std::optional<Command> parse(const std::vector<Token> &tokens) {
+std::optional<std::vector<Command>> parse(const std::vector<Token> &tokens) {
     Command cmd;
+    std::vector<Command> commands;
     for (std::size_t i = 0; i < tokens.size(); ++i) {
         const Token &tok = tokens.at(i);
 
@@ -24,7 +25,19 @@ std::optional<Command> parse(const std::vector<Token> &tokens) {
                 return std::nullopt;
             }
             cmd.input_file = tokens[++i].value;
+        } else if (tok.type == TokenType::pipe) {
+            if (cmd.args.empty()) {
+                std::cerr << "xsh: syntax error near unexpected token `|'" << std::endl;
+                return std::nullopt;
+            }
+            commands.push_back(std::move(cmd));
+            cmd = Command{};
         }
     }
-    return cmd;
+    if (cmd.args.empty()) {
+        std::cerr << "xsh: syntax error near unexpected token `|'" << std::endl;
+        return std::nullopt;
+    }
+    commands.push_back(std::move(cmd));
+    return commands;
 }
